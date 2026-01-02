@@ -6,6 +6,7 @@ class Library:
     def __init__(self):
         self._books: list[Book] = []
         self._members: list[Member] = []
+        self._borrowed_books: set[Book] = set()
 
     def add_book(self, book: Book) -> None:
         self._books.append(book)
@@ -55,3 +56,9 @@ class Library:
         if member not in self._members:
             raise ValueError(f"{member.name} is not a member")
         self._members.remove(member)
+
+    def withdraw_book(self, member: Member, book: Book) -> None:
+        if book in self._borrowed_books:
+            raise ValueError(f"{book.title} is not available")
+        self._borrowed_books.add(book)
+        member.borrowed_books.append(book)
