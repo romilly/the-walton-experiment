@@ -6,13 +6,24 @@ class Library:
     def __init__(self):
         self._books: list[Book] = []
         self._members: list[Member] = []
-        self._borrowed_books: set[Book] = set()
+        self._total_copies: dict[Book, int] = {}
+        self._borrowed_count: dict[Book, int] = {}
 
-    def add_book(self, book: Book) -> None:
-        self._books.append(book)
+    def add_book(self, book: Book, copies: int = 1) -> None:
+        if book not in self._books:
+            self._books.append(book)
+            self._total_copies[book] = 0
+            self._borrowed_count[book] = 0
+        self._total_copies[book] += copies
 
     def book_count(self) -> int:
         return len(self._books)
+
+    def copy_count(self, book: Book) -> int:
+        return self._total_copies.get(book, 0)
+
+    def available_copies(self, book: Book) -> int:
+        return self._total_copies.get(book, 0) - self._borrowed_count.get(book, 0)
 
     def search_by_title(self, query: str) -> list[Book]:
         stripped = query.replace(" ", "")
@@ -58,13 +69,13 @@ class Library:
         self._members.remove(member)
 
     def withdraw_book(self, member: Member, book: Book) -> None:
-        if book in self._borrowed_books:
+        if self.available_copies(book) <= 0:
             raise ValueError(f"{book.title} is not available")
-        self._borrowed_books.add(book)
+        self._borrowed_count[book] = self._borrowed_count.get(book, 0) + 1
         member.borrowed_books.append(book)
 
     def return_book(self, member: Member, book: Book) -> None:
         if book not in member.borrowed_books:
             raise ValueError(f"{member.name} did not borrow {book.title}")
         member.borrowed_books.remove(book)
-        self._borrowed_books.remove(book)
+        self._borrowed_count[book] -= 1
