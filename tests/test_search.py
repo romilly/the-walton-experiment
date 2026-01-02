@@ -120,3 +120,65 @@ class TestSearchByAuthor:
         assert book2 in results
         assert book3 not in results
         assert len(results) == 2
+
+
+class TestSearchByISBN:
+    def test_find_book_by_isbn_digits(self):
+        library = Library()
+        book = Book(title="The Hobbit", author="J.R.R. Tolkien", isbn="978-0-261-10295-4")
+        library.add_book(book)
+
+        results = library.search_by_isbn("978")
+
+        assert results == [book]
+
+    def test_search_ignores_non_digit_characters_in_query(self):
+        library = Library()
+        book = Book(title="The Hobbit", author="J.R.R. Tolkien", isbn="978-0-261-10295-4")
+        library.add_book(book)
+
+        results = library.search_by_isbn("978-0-261")
+
+        assert results == [book]
+
+    def test_search_ignores_isbn_prefix_in_query(self):
+        library = Library()
+        book = Book(title="The Hobbit", author="J.R.R. Tolkien", isbn="978-0-261-10295-4")
+        library.add_book(book)
+
+        results = library.search_by_isbn("ISBN 978-0-261")
+
+        assert results == [book]
+
+    def test_search_ignores_non_digit_characters_in_stored_isbn(self):
+        library = Library()
+        book = Book(title="The Hobbit", author="J.R.R. Tolkien", isbn="978-0-261-10295-4")
+        library.add_book(book)
+
+        results = library.search_by_isbn("9780261")
+
+        assert results == [book]
+
+    def test_search_requires_minimum_3_digits(self):
+        library = Library()
+
+        with pytest.raises(ValueError, match="at least 3"):
+            library.search_by_isbn("97")
+
+    def test_search_returns_empty_when_no_match(self):
+        library = Library()
+        book = Book(title="The Hobbit", author="J.R.R. Tolkien", isbn="978-0-261-10295-4")
+        library.add_book(book)
+
+        results = library.search_by_isbn("999")
+
+        assert results == []
+
+    def test_search_finds_book_by_partial_isbn(self):
+        library = Library()
+        book = Book(title="The Hobbit", author="J.R.R. Tolkien", isbn="978-0-261-10295-4")
+        library.add_book(book)
+
+        results = library.search_by_isbn("102954")
+
+        assert results == [book]

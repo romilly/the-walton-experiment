@@ -24,3 +24,13 @@ class Library:
             raise ValueError("Search query must contain at least 3 non-whitespace characters")
         query_lower = query.strip().lower()
         return [book for book in self._books if query_lower in book.author.lower()]
+
+    def search_by_isbn(self, query: str) -> list[Book]:
+        normalized = query.upper().replace("ISBN", "")
+        digits_only = "".join(c for c in normalized if c.isdigit())
+        if len(digits_only) < 3:
+            raise ValueError("Search query must contain at least 3 digits")
+        return [
+            book for book in self._books
+            if digits_only in "".join(c for c in book.isbn if c.isdigit())
+        ]
