@@ -62,3 +62,9 @@ class Library:
             raise ValueError(f"{book.title} is not available")
         self._borrowed_books.add(book)
         member.borrowed_books.append(book)
+
+    def return_book(self, member: Member, book: Book) -> None:
+        if book not in member.borrowed_books:
+            raise ValueError(f"{member.name} did not borrow {book.title}")
+        member.borrowed_books.remove(book)
+        self._borrowed_books.remove(book)
