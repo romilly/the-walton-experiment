@@ -1,9 +1,11 @@
 from the_walton_experiment.book import Book
+from the_walton_experiment.member import Member
 
 
 class Library:
     def __init__(self):
         self._books: list[Book] = []
+        self._members: list[Member] = []
 
     def add_book(self, book: Book) -> None:
         self._books.append(book)
@@ -34,3 +36,22 @@ class Library:
             book for book in self._books
             if digits_only in "".join(c for c in book.isbn if c.isdigit())
         ]
+
+    def member_count(self) -> int:
+        return len(self._members)
+
+    def add_member(self, member: Member) -> None:
+        if member in self._members:
+            raise ValueError(f"{member.name} is already a member")
+        self._members.append(member)
+
+    def find_member_by_name(self, name: str) -> Member | None:
+        for member in self._members:
+            if member.name == name:
+                return member
+        return None
+
+    def remove_member(self, member: Member) -> None:
+        if member not in self._members:
+            raise ValueError(f"{member.name} is not a member")
+        self._members.remove(member)
