@@ -69,3 +69,54 @@ class TestSearchByTitle:
         assert book1 in results
         assert book2 in results
         assert len(results) == 2
+
+
+class TestSearchByAuthor:
+    def test_find_book_by_author_substring(self):
+        library = Library()
+        book = Book(title="The Hobbit", author="J.R.R. Tolkien", isbn="978-0-261-10295-4")
+        library.add_book(book)
+
+        results = library.search_by_author("Tolkien")
+
+        assert results == [book]
+
+    def test_search_is_case_insensitive(self):
+        library = Library()
+        book = Book(title="The Hobbit", author="J.R.R. Tolkien", isbn="978-0-261-10295-4")
+        library.add_book(book)
+
+        results = library.search_by_author("tolkien")
+
+        assert results == [book]
+
+    def test_search_returns_empty_when_no_match(self):
+        library = Library()
+        book = Book(title="The Hobbit", author="J.R.R. Tolkien", isbn="978-0-261-10295-4")
+        library.add_book(book)
+
+        results = library.search_by_author("Rowling")
+
+        assert results == []
+
+    def test_search_requires_minimum_3_non_whitespace_characters(self):
+        library = Library()
+
+        with pytest.raises(ValueError, match="at least 3"):
+            library.search_by_author("JR")
+
+    def test_search_finds_multiple_books_by_same_author(self):
+        library = Library()
+        book1 = Book(title="The Hobbit", author="J.R.R. Tolkien", isbn="978-0-261-10295-4")
+        book2 = Book(title="The Lord of the Rings", author="J.R.R. Tolkien", isbn="978-0-261-10320-3")
+        book3 = Book(title="Harry Potter", author="J.K. Rowling", isbn="978-0-7475-3269-9")
+        library.add_book(book1)
+        library.add_book(book2)
+        library.add_book(book3)
+
+        results = library.search_by_author("Tolkien")
+
+        assert book1 in results
+        assert book2 in results
+        assert book3 not in results
+        assert len(results) == 2

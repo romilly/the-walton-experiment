@@ -17,3 +17,10 @@ class Library:
             raise ValueError("Search query must contain at least 3 non-whitespace characters")
         query_lower = query.strip().lower()
         return [book for book in self._books if query_lower in book.title.lower()]
+
+    def search_by_author(self, query: str) -> list[Book]:
+        stripped = query.replace(" ", "")
+        if len(stripped) < 3:
+            raise ValueError("Search query must contain at least 3 non-whitespace characters")
+        query_lower = query.strip().lower()
+        return [book for book in self._books if query_lower in book.author.lower()]
